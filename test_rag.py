@@ -79,33 +79,3 @@ class TestClinicRagPipeline(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-# from rag_engine import (
-#     load_clinic_data,
-#     retrieve_relevant_chunks,
-#     build_retriever,
-#     chunk_clinic_data,
-# )
-# from llm_service import build_user_prompt
-
-# test_query = [
-#     "ما هي ساعات العمل في العيادة؟",
-#     "ما هي التخصصات الطبية المتاحة في العيادة؟",
-#     "هل تقدم العيادة خدمات الطوارئ؟",
-#     "ما هي أسعار الفحوصات الطبية؟",
-# ]
-
-# raw_text = load_clinic_data("data/clinic_info.md")
-# chunks = chunk_clinic_data(raw_text)
-# vectorizer, chunk_vectors = build_retriever(chunks)
-
-
-# for query in test_query:
-#     relevant_chunks = retrieve_relevant_chunks(query, vectorizer, chunk_vectors, chunks)
-#     user_prompt = build_user_prompt(query, relevant_chunks)
-#     print(f"Query: {query}")
-#     print("=" * 50)
-#     print(f"Relevant Chunks: {relevant_chunks}")
-#     print("=" * 50)
-#     print(f"User Prompt:\n{user_prompt}\n")
-#     print("=" * 50)
