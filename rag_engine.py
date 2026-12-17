@@ -3,20 +3,24 @@ from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_CLINIC_DATA_PATH = BASE_DIR / "data" / "clinic_info.md"
 
-def load_clinic_data(file_path):
-    """
-    Load clinic data from a text file.
 
-    Args:
-        file_path (str): Path to the text file containing clinic data.
-    """
-    if not Path(file_path).exists():
-        raise FileNotFoundError(f"File not found: {file_path}")
-    with open(file_path, "r", encoding="utf-8") as file:
+def load_clinic_data(file_path: str | Path | None = None) -> str:
+    """Load clinic data from a text file using a path relative to this module when needed."""
+    target_path = Path(file_path) if file_path is not None else DEFAULT_CLINIC_DATA_PATH
+    if not target_path.is_absolute():
+        target_path = BASE_DIR / target_path
+
+    if not target_path.exists():
+        raise FileNotFoundError(f"File not found: {target_path}")
+
+    with open(target_path, "r", encoding="utf-8") as file:
         clinic_data = file.read()
-        if not clinic_data.strip():
-            raise ValueError("File is empty")
+
+    if not clinic_data.strip():
+        raise ValueError("File is empty")
 
     return clinic_data
 
