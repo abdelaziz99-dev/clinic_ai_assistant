@@ -273,31 +273,81 @@ def extract_focused_answer(query: str, relevant_chunks: list[str]) -> str:
                     if part not in matched:
                         matched.append(part)
 
+            # elif is_schedule_q:
+            #     if "اسئله شائعه" in norm_part or "تحضيرات" in norm_part:
+            #         continue
+            #     asks_specific_doctor_or_dept = any(
+            #         k in norm_query
+            #         for k in ("دكتور", "طبيب", "ساره", "كريم", "اسنان", "باطنه")
+            #     )
+            #     if "ساعات العمل" in norm_part or "مواعيد العمل" in norm_part:
+            #         if not asks_specific_doctor_or_dept and part not in matched:
+            #             matched.append(part)
+            #     elif "ساعات التواجد" in norm_part or "ايام وساعات" in norm_part:
+            #         if asks_specific_doctor_or_dept:
+            #             if ("اسنان" in norm_query or "ساره" in norm_query) and (
+            #                 "باطنه" in norm_part or "كريم" in norm_part
+            #             ):
+            #                 continue
+            #             if ("باطنه" in norm_query or "كريم" in norm_query) and (
+            #                 "اسنان" in norm_part or "ساره" in norm_part
+            #             ):
+            #                 continue
+            #             if part not in matched:
+            #                 matched.append(part)
+
             elif is_schedule_q:
                 if "اسئله شائعه" in norm_part or "تحضيرات" in norm_part:
                     continue
-                asks_specific_doctor_or_dept = any(
-                    k in norm_query
-                    for k in ("دكتور", "طبيب", "ساره", "كريم", "اسنان", "باطنه")
+                asks_dental = any(k in norm_query for k in ("اسنان", "ساره"))
+                asks_internal = any(k in norm_query for k in ("باطنه", "كريم"))
+                asks_specific_doctor_or_dept = (
+                    asks_dental
+                    or asks_internal
+                    or any(k in norm_query for k in ("دكتور", "طبيب"))
                 )
+
+                if asks_dental and any(
+                    bad in norm_part
+                    for bad in (
+                        "باطنه",
+                        "كريم",
+                        "السبت",
+                        "الاثنين",
+                        "الاربعاء",
+                        "5:00",
+                        "9:00",
+                    )
+                ):
+                    continue
+
+                if asks_internal and any(
+                    bad in norm_part
+                    for bad in (
+                        "اسنان",
+                        "ساره",
+                        "الاحد",
+                        "الثلاثاء",
+                        "الخميس",
+                        "2:00",
+                        "8:00",
+                    )
+                ):
+                    continue
+
                 if "ساعات العمل" in norm_part or "مواعيد العمل" in norm_part:
                     if not asks_specific_doctor_or_dept and part not in matched:
                         matched.append(part)
                 elif "ساعات التواجد" in norm_part or "ايام وساعات" in norm_part:
-                    if asks_specific_doctor_or_dept:
-                        if ("اسنان" in norm_query or "ساره" in norm_query) and (
-                            "باطنه" in norm_part or "كريم" in norm_part
-                        ):
-                            continue
-                        if ("باطنه" in norm_query or "كريم" in norm_query) and (
-                            "اسنان" in norm_part or "ساره" in norm_part
-                        ):
-                            continue
-                        if part not in matched:
-                            matched.append(part)
-                elif any(k in norm_part for k in ("مواعيد", "مواعيد العمل")):
+                    if asks_specific_doctor_or_dept and part not in matched:
+                        matched.append(part)
+                elif any(k in norm_part for k in ("مواعيد العمل", "مواعيد")):
                     if not asks_specific_doctor_or_dept and part not in matched:
                         matched.append(part)
+
+                # elif any(k in norm_part for k in ("مواعيد", "مواعيد العمل")):
+                #     if not asks_specific_doctor_or_dept and part not in matched:
+                #         matched.append(part)
 
             elif is_specialty_q:
                 if "الطبيب والدرجه" in norm_part or "الطبيب والدرجة" in part:
