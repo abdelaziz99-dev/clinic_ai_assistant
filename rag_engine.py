@@ -296,7 +296,7 @@ def extract_focused_answer(query: str, relevant_chunks: list[str]) -> str:
                         if part not in matched:
                             matched.append(part)
                 elif any(k in norm_part for k in ("مواعيد", "مواعيد العمل")):
-                    if part not in matched:
+                    if not asks_specific_doctor_or_dept and part not in matched:
                         matched.append(part)
 
             elif is_specialty_q:
